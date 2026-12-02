@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ClinIntel AI - Project presentation</title>
+<style>
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"DejaVu Sans",sans-serif;color:#14212b;background:#fff}
+.s{width:1280px;height:720px;padding:56px 72px;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+.s:last-child{page-break-after:auto}
+.s::after{content:attr(data-n);position:absolute;right:72px;bottom:30px;font:500 13px "DejaVu Sans Mono",monospace;color:#8a98a4}
+.s::before{content:"ClinIntel AI";position:absolute;left:72px;bottom:30px;font-size:13px;color:#8a98a4}
+.s.dark{background:#14212b;color:#e8eef3}.s.dark::before,.s.dark::after{color:#6f8494}
+h1{font:700 64px/1.05 "Inter Display",Inter,sans-serif;margin:0 0 18px;letter-spacing:-.02em}
+h2{font:700 40px/1.1 "Inter Display",Inter,sans-serif;margin:0 0 10px;letter-spacing:-.015em;max-width:1000px}
+.k{font-size:19px;color:#5b6b78;margin:0 0 30px;max-width:980px;line-height:1.45}
+.dark .k{color:#9db0bf}
+.red{color:#d33a4c}.blue{color:#24527a}
+.mono{font-family:"DejaVu Sans Mono",monospace}
+.row{display:grid;gap:28px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.fig{border-top:3px solid #14212b;padding-top:12px}.fig b{display:block;font:700 46px/1 "DejaVu Sans Mono",monospace;letter-spacing:-.02em}
+.fig span{display:block;margin-top:8px;font-size:16px;color:#5b6b78;line-height:1.35}
+.box{border:1.5px solid #c9d3db;border-radius:12px;padding:18px 20px;font-size:17px;line-height:1.45;background:#f5f7f9}
+.box h3{margin:0 0 6px;font-size:19px}
+ul{margin:0;padding-left:22px;font-size:19px;line-height:1.6}
+li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:17px}
+th{text-align:left;color:#5b6b78;font-weight:600;font-size:14px;border-bottom:2px solid #14212b;padding:8px 10px 8px 0}
+td{border-bottom:1px solid #dde3e8;padding:10px 10px 10px 0;vertical-align:top}
+td.n{text-align:right;font-family:"DejaVu Sans Mono",monospace;white-space:nowrap}
+img.shot{width:100%;border:1px solid #c9d3db;border-radius:10px;display:block}
+.flow{display:flex;align-items:stretch;gap:0;margin-top:8px}
+.flow .st{flex:1;border:1.5px solid #c9d3db;background:#f5f7f9;border-radius:10px;padding:14px 14px;font-size:15px;line-height:1.4}
+.flow .st b{display:block;font-size:17px;margin-bottom:4px}
+.flow .ar{width:34px;display:flex;align-items:center;justify-content:center;color:#d33a4c;font-size:26px;font-weight:700}
+.tag{display:inline-block;border:1.5px solid #d33a4c;color:#d33a4c;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600}
+.links{font-size:20px;line-height:1.8}.links a{color:#7fb0dc;text-decoration:none}
+.note{font-size:15px;color:#5b6b78}
+</style></head><body>
+
+<section class="s dark" data-n="01">
+  <div style="margin-top:110px"><span class="tag" style="border-color:#ff6b7a;color:#ff6b7a">Project presentation</span></div>
+  <h1 style="margin-top:24px">ClinIntel <span style="color:#ff6b7a">AI</span></h1>
+  <p class="k" style="font-size:26px;max-width:900px">Clinical intelligence over synthetic FHIR health records: a validated data pipeline, cohort analytics, and an assistant that answers with citations, refuses medical advice, and says "not found" when the records don't cover a question.</p>
+  <div class="links" style="margin-top:40px">
+    Sudeepthi R<br>
+    Live demo: <a href="https://sudeepthi-rongali.github.io/clinintel-ai/">sudeepthi-rongali.github.io/clinintel-ai</a><br>
+    Code: <a href="https://github.com/Sudeepthi-Rongali/clinintel-ai">github.com/Sudeepthi-Rongali/clinintel-ai</a>
+  </div>
+</section>
+
+<section class="s" data-n="02">
+  <h2>The problem: answers from health records must be correct, sourced, and safe</h2>
+  <p class="k">Clinical teams ask simple questions of patient records every day. Three things go wrong with naive tooling.</p>
+  <div class="row c3">
+    <div class="box"><h3 class="red">Bad data in</h3>Duplicate visits, impossible vitals and broken references flow into dashboards and answers unless they are caught at load.</div>
+    <div class="box"><h3 class="red">Invented numbers out</h3>A wrong blood pressure or A1c value is worse than no answer. Every figure has to trace back to a source note.</div>
+    <div class="box"><h3 class="red">Unsafe scope</h3>A records tool must not diagnose or dose, and must admit when the records don't contain the answer.</div>
+  </div>
+  <div class="box" style="margin-top:28px;background:#fff;border-color:#24527a">
+    <h3 class="blue">Goal</h3>Build an end-to-end system that validates FHIR data before it is used, serves analytics and patient charts, and answers record questions with citations, measured on a held-out benchmark. All data is synthetic; no real patient information is used.
+  </div>
+</section>
+
+<section class="s" data-n="03">
+  <h2>Architecture</h2>
+  <p class="k">One Python codebase; the browser demo runs a parity-tested JavaScript port of the same assistant.</p>
+  <div class="flow">
+    <div class="st"><b>Generate</b>synth.py writes FHIR R4 bundles: Patient, Encounter, Condition, Observation, MedicationRequest, DocumentReference</div><div class="ar">&rarr;</div>
+    <div class="st"><b>Transform</b>etl.py flattens resources into rows</div><div class="ar">&rarr;</div>
+    <div class="st"><b>Validate</b>quality.py: 6 rules; errors quarantined with reason, warnings flagged</div><div class="ar">&rarr;</div>
+    <div class="st"><b>Load</b>SQLite: 6 indexed tables + quarantine + issue log</div>
+  </div>
+  <div class="row c3" style="margin-top:26px">
+    <div class="box"><h3>analytics.py</h3>Cohort SQL with CTEs and window functions: prevalence, monthly visits, latest A1c / BP control rates, patient charts.</div>
+    <div class="box"><h3>retrieval.py + assistant.py</h3>Hybrid BM25 + TF-IDF with rank fusion, patient and date scoping, guardrails, abstention, cited answers, optional LLM mode.</div>
+    <div class="box"><h3>evaluate.py</h3>Auto-labelled benchmark, dev-split calibration, held-out metrics written to reports/eval.json.</div>
+  </div>
+  <div class="row c2" style="margin-top:22px">
+    <div class="box"><h3>api/main.py (FastAPI)</h3>/api/analytics, /api/patients, /api/data-quality, /api/evaluation, POST /api/ask</div>
+    <div class="box"><h3>web/ (live demo)</h3>Dashboard, patient explorer, assistant, data quality and evaluation views, deployed to GitHub Pages</div>
+  </div>
+</section>
+
+<section class="s" data-n="04">
+  <h2>Clinical data validation: every bad record caught before load</h2>
+  <p class="k">The generator plants known defects. A test asserts each one is detected, so the validation layer is checked against ground truth, not just run.</p>
+  <div class="row c4" style="margin-bottom:30px">
+    <div class="fig"><b>13,340</b><span>FHIR resources from 300 bundles</span></div>
+    <div class="fig"><b>99.72%</b><span>passed validation</span></div>
+    <div class="fig"><b>100%</b><span>of planted defects detected</span></div>
+    <div class="fig"><b>~120K/s</b><span>resources processed by the ETL</span></div>
+  </div>
+  <table>
+    <thead><tr><th>Rule</th><th>Severity</th><th>What it catches</th><th style="text-align:right">Found</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">orphan_reference</td><td>error</td><td>Visit pointing at a patient that doesn't exist, and records hanging off it</td><td class="n">27</td></tr>
+      <tr><td class="mono">duplicate_id</td><td>error</td><td>Same encounter loaded twice</td><td class="n">4</td></tr>
+      <tr><td class="mono">implausible_value</td><td>error</td><td>Vitals outside physiological range (e.g. systolic BP 400)</td><td class="n">4</td></tr>
+      <tr><td class="mono">missing_code</td><td>error</td><td>Condition without a SNOMED CT code</td><td class="n">3</td></tr>
+      <tr><td class="mono">missing_birth_date</td><td>warning</td><td>Patient loaded, age flagged unknown</td><td class="n">4</td></tr>
+      <tr><td class="mono">future_date</td><td>warning</td><td>Encounter dated after today</td><td class="n">4</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="s" data-n="05">
+  <h2>How the assistant answers</h2>
+  <p class="k">Default mode quotes the notes, so it cannot state a fact the records don't contain. An LLM can be switched on with an API key; its answers go through the same groundedness check.</p>
+  <div class="flow">
+    <div class="st"><b>1 Guardrail</b>Diagnosis, dosing and treatment questions are refused</div><div class="ar">&rarr;</div>
+    <div class="st"><b>2 Scope</b>Patient ID or name, and visit date, narrow the search</div><div class="ar">&rarr;</div>
+    <div class="st"><b>3 Retrieve</b>Lay terms mapped to note vocabulary; BM25 and TF-IDF fused with RRF</div><div class="ar">&rarr;</div>
+    <div class="st"><b>4 Abstain</b>Best note must cover enough of the clinical terms asked</div><div class="ar">&rarr;</div>
+    <div class="st"><b>5 Cite</b>Top sentences quoted with numbered sources; numbers checked</div>
+  </div>
+  <div class="row c2" style="margin-top:28px">
+    <div class="box"><h3>Design decisions</h3>
+      <ul style="font-size:17px">
+        <li>Lexical retrieval written from scratch so the browser demo could run the identical algorithm</li>
+        <li>Abstention on term coverage, not raw score: common words like "plan" appear in every note</li>
+        <li>Names, IDs and dates scope the search but never select the answer sentence</li>
+      </ul></div>
+    <div class="box" style="background:#fff"><h3>Example</h3>
+      <span class="mono" style="font-size:15px">Q: What was PT-0003's blood pressure at the visit on 2025-05-29?</span><br><br>
+      Telehealth visit on 2025-05-29 (PT-0003): Vitals: BP 114/90 mmHg, BMI 29.1. <b>[1]</b><br>
+      <span class="note">[1] PT-0003-E01-N &middot; numbers checked against source: 100%</span></div>
+  </div>
+</section>
+
+<section class="s" data-n="06">
+  <h2>Evaluation methodology</h2>
+  <p class="k">The benchmark is generated from the database, so every answerable question has a known gold note and an expected fact. The abstention threshold is tuned on a dev split; all reported numbers come from the held-out test split.</p>
+  <div class="row c2">
+    <table>
+      <thead><tr><th>Test set</th><th style="text-align:right">Questions</th></tr></thead>
+      <tbody>
+        <tr><td>Answerable: BP, A1c, medication start, symptoms, follow-up plan</td><td class="n">180</td></tr>
+        <tr><td>Medical-advice requests (must refuse)</td><td class="n">24</td></tr>
+        <tr><td>Not in the records, e.g. MRI, allergies (must say not found)</td><td class="n">24</td></tr>
+        <tr><td>No patient named: search across all 1,932 notes</td><td class="n">150</td></tr>
+      </tbody>
+    </table>
+    <div class="box"><h3>What is measured</h3>
+      <ul style="font-size:17px">
+        <li>Retrieval recall@1, recall@5 and MRR for BM25, TF-IDF and hybrid</li>
+        <li>Answer accuracy: expected fact present in the answer</li>
+        <li>Groundedness: every number in the answer appears in a cited note</li>
+        <li>Refusal and abstention rates</li>
+        <li>Answer latency p50 / p95</li>
+      </ul></div>
+  </div>
+</section>
+
+<section class="s" data-n="07">
+  <h2>Results, and how evaluation drove the fixes</h2>
+  <p class="k">The first version retrieved the right note 99% of the time but answered correctly only 8% of the time. The benchmark showed why.</p>
+  <div class="row c2">
+    <table>
+      <thead><tr><th>Finding from the evaluation</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Dates and names in the question outscored the actual fact sentence</td><td>Identifiers scope the search but are excluded from sentence selection</td></tr>
+        <tr><td>"Blood pressure" never matched notes that say "BP"</td><td>Clinical synonym expansion</td></tr>
+        <tr><td>Score threshold couldn't separate real from off-topic questions</td><td>Coverage-based abstention, calibrated on the dev split</td></tr>
+        <tr><td>Dated questions also cited other visits</td><td>Date metadata filter</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <table>
+        <thead><tr><th>Held-out metric</th><th style="text-align:right">First</th><th style="text-align:right">Final</th></tr></thead>
+        <tbody>
+          <tr><td>Answer accuracy</td><td class="n">7.8%</td><td class="n red"><b>100%</b></td></tr>
+          <tr><td>Correct "not found"</td><td class="n">62.5%</td><td class="n red"><b>100%</b></td></tr>
+          <tr><td>Advice refused</td><td class="n">100%</td><td class="n">100%</td></tr>
+          <tr><td>Retrieval recall@5</td><td class="n">100%</td><td class="n">100%</td></tr>
+          <tr><td>Numbers grounded in sources</td><td class="n">&ndash;</td><td class="n">100%</td></tr>
+          <tr><td>Latency p95 (Python)</td><td class="n">&ndash;</td><td class="n">0.20 ms</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:14px">Notes are templated, so these scores are an upper bound for this synthetic corpus, not a claim about real clinical text.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" data-n="08">
+  <h2>Live demo</h2>
+  <p class="k">sudeepthi-rongali.github.io/clinintel-ai &middot; runs entirely in the browser, no sign-in</p>
+  <div class="row c2">
+    <div><img class="shot" src="dashboard.png" alt="Dashboard"><p class="note">Dashboard: prevalence, visits per month, A1c and BP control</p></div>
+    <div><img class="shot" src="assistant.png" alt="Clinical assistant"><p class="note">Assistant: cited answer, highlighted source sentences, retrieval trace</p></div>
+  </div>
+</section>
+
+<section class="s" data-n="09">
+  <h2>Engineering quality</h2>
+  <p class="k">Built to be run, checked and deployed by someone else.</p>
+  <div class="row c4" style="margin-bottom:30px">
+    <div class="fig"><b>18</b><span>automated tests, all passing in CI</span></div>
+    <div class="fig"><b>300+</b><span>questions where the browser and Python engines must agree exactly</span></div>
+    <div class="fig"><b>1 cmd</b><span>pipeline: generate, validate, evaluate, export</span></div>
+    <div class="fig"><b>2</b><span>deploy targets: GitHub Pages and Docker / Render</span></div>
+  </div>
+  <div class="row c3">
+    <div class="box"><h3>Tests</h3>Generator determinism, FHIR shape, planted-defect detection, quarantine, referential integrity, analytics, citations, refusals, abstention, groundedness, API endpoints and validation errors.</div>
+    <div class="box"><h3>CI/CD</h3>GitHub Actions runs the full pipeline and test suite on every push; a second workflow publishes the live demo to GitHub Pages.</div>
+    <div class="box"><h3>Reproducible</h3>Fixed random seed, pinned requirements, Dockerfile and Render blueprint; evaluation reports regenerated on every pipeline run.</div>
+  </div>
+</section>
+
+<section class="s dark" data-n="10">
+  <h2>Limitations and next steps</h2>
+  <div class="row c2" style="margin-top:30px">
+    <div><h3 style="font-size:22px;color:#ff6b7a">Honest limits</h3>
+      <ul style="color:#cbd6df">
+        <li>Notes are generated from templates, so lexical retrieval is near its ceiling here</li>
+        <li>LLM answer mode is implemented but not benchmarked</li>
+        <li>SQLite suits the demo; production would use PostgreSQL</li>
+      </ul></div>
+    <div><h3 style="font-size:22px;color:#7fb0dc">Next</h3>
+      <ul style="color:#cbd6df">
+        <li>Run on Synthea data with free-text notes, add embedding retrieval behind the same interface</li>
+        <li>Benchmark the LLM mode with the same groundedness check</li>
+        <li>PostgreSQL + pgvector backend, auth, and audit logging</li>
+      </ul></div>
+  </div>
+  <div class="links" style="margin-top:56px">
+    Live demo: <a href="https://sudeepthi-rongali.github.io/clinintel-ai/">sudeepthi-rongali.github.io/clinintel-ai</a><br>
+    Code: <a href="https://github.com/Sudeepthi-Rongali/clinintel-ai">github.com/Sudeepthi-Rongali/clinintel-ai</a>
+  </div>
+</section>
+</body></html>

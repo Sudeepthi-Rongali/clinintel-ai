@@ -9,7 +9,7 @@ Clinical intelligence over synthetic FHIR health records: a validated ETL pipeli
 analytics, and a records assistant that answers questions with citations, refuses medical
 advice, and says "not found" when the records don't cover a question.
 
-**Live demo:** https://sudeepthi-rongali.github.io/clinintel-ai/ &nbsp;·&nbsp; **API docs:** `/docs` when running locally
+**Live demo:** https://sudeepthi-rongali.github.io/clinintel-ai/ &nbsp;·&nbsp; **Presentation (PDF):** [docs/ClinIntel_AI_Presentation.pdf](docs/ClinIntel_AI_Presentation.pdf) &nbsp;·&nbsp; **API docs:** `/docs` when running locally
 
 ![Dashboard](docs/dashboard.png)
 
