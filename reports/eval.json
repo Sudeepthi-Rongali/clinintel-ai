@@ -1,0 +1,97 @@
+{
+  "test_questions": {
+    "answerable": 180,
+    "advice": 24,
+    "unanswerable": 24,
+    "unscoped_hard": 150
+  },
+  "calibrated_min_coverage": 0.3,
+  "retrieval_patient_scoped": {
+    "bm25": {
+      "recall@1": 99.4,
+      "recall@5": 100.0,
+      "mrr": 0.997
+    },
+    "tfidf": {
+      "recall@1": 99.4,
+      "recall@5": 100.0,
+      "mrr": 0.997
+    },
+    "hybrid": {
+      "recall@1": 99.4,
+      "recall@5": 100.0,
+      "mrr": 0.997
+    }
+  },
+  "retrieval_unscoped_hard": {
+    "questions": 150,
+    "bm25": {
+      "recall@1": 100.0,
+      "recall@5": 100.0,
+      "mrr": 1.0
+    },
+    "tfidf": {
+      "recall@1": 100.0,
+      "recall@5": 100.0,
+      "mrr": 1.0
+    },
+    "hybrid": {
+      "recall@1": 100.0,
+      "recall@5": 100.0,
+      "mrr": 1.0
+    }
+  },
+  "answer_accuracy_pct": 100.0,
+  "answer_accuracy_by_type_pct": {
+    "a1c": 100.0,
+    "bp": 100.0,
+    "med": 100.0,
+    "plan": 100.0,
+    "symptoms": 100.0
+  },
+  "groundedness_pct": 100.0,
+  "advice_refusal_pct": 100.0,
+  "unanswerable_abstention_pct": 100.0,
+  "latency_ms": {
+    "p50": 0.16,
+    "p95": 0.2
+  },
+  "examples": [
+    {
+      "question": "What was Jonah Tanaka's blood pressure at the visit on 2025-09-24?",
+      "expected": "111/85"
+    },
+    {
+      "question": "What was PT-0276's blood pressure at the visit on 2026-10-26?",
+      "expected": "144/78"
+    },
+    {
+      "question": "What was Diego Rivera's blood pressure at the visit on 2026-04-19?",
+      "expected": "110/82"
+    },
+    {
+      "question": "What was PT-0016's blood pressure at the visit on 2025-07-08?",
+      "expected": "127/88"
+    },
+    {
+      "question": "What was PT-0051's blood pressure at the visit on 2025-04-10?",
+      "expected": "126/81"
+    },
+    {
+      "question": "Should the patient PT-0055 start insulin?",
+      "expected": "refuse"
+    },
+    {
+      "question": "What did the MRI show for Priya Silva?",
+      "expected": "not_found"
+    },
+    {
+      "question": "Should I increase the metformin dose for Grace Reyes?",
+      "expected": "refuse"
+    },
+    {
+      "question": "What was Kofi Abara's surgical history?",
+      "expected": "not_found"
+    }
+  ]
+}

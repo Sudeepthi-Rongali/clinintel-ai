@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClinIntel AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, precise, calm - a chart a physician trusts at a glance.
+   IDEA: the hospital patient chart: ruled sheets, tabs down the folder, vitals traced in ECG red.
+   PICTURE: the live dashboard and the assistant's cited answer are the picture; trend line traced like a monitor strip.
+   COLOUR and TYPE: white sheet, ink #14212b, chart blue #24527a support, ECG red #d33a4c accent; IBM Plex Sans + Plex Mono for values.
+   LAYOUT: folder tabs across the top, finding as title, figure row, wide chart; stacks to one column under 600px. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f161c);--sheet:light-dark(#f5f7f9,#16212a);--ink:light-dark(#14212b,#e8eef3);
+ --mute:light-dark(#5b6b78,#9db0bf);--rule:light-dark(#dde3e8,#26333e);--blue:light-dark(#24527a,#7fb0dc);
+ --red:light-dark(#d33a4c,#ff6b7a);--ok:light-dark(#2d6a4f,#7fd1a8);--warn:light-dark(#9a5b00,#f0b45a);--hl:light-dark(#fff1c2,#4a3d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.mono,.num{font-family:"IBM Plex Mono",ui-monospace,monospace}
+td.mono{white-space:nowrap}
+.num{text-align:right;white-space:nowrap}
+a{color:var(--blue)}
+header{padding:20px max(5vw,16px) 0;border-bottom:1px solid var(--rule);background:var(--sheet)}
+.brand{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.brand h1{margin:0;font-size:22px;letter-spacing:-.01em}.brand h1 b{color:var(--red)}
+.brand p{margin:0;color:var(--mute);font-size:14px}
+nav{display:flex;gap:2px;margin-top:16px;overflow-x:auto}
+nav a{flex:none;padding:10px 16px;min-height:44px;text-decoration:none;color:var(--mute);border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;font-weight:500}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);border-color:var(--rule);margin-bottom:-1px}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+section[hidden]{display:none}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0 0 6px;text-wrap:balance;letter-spacing:-.015em}
+h3{font-size:17px;margin:0 0 10px}
+.lede{color:var(--mute);margin:0 0 22px;max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:28px}
+.figs div{padding:12px 14px 14px 0}.figs b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "IBM Plex Mono",monospace}
+.figs span{color:var(--mute);font-size:13px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{border-top:1px solid var(--rule);padding-top:14px;margin-bottom:28px}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars{display:grid;gap:7px}.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;background:var(--blue);border-radius:2px}.bar.hot i{background:var(--red)}
+.bar em{font-style:normal;font-family:"IBM Plex Mono",monospace;text-align:right;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+tbody tr.click{cursor:pointer}tbody tr.click:hover,tbody tr.sel{background:var(--sheet)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--rule);border-radius:8px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+button{cursor:pointer;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.ghost{text-align:left;background:var(--bg);color:var(--ink);border-color:var(--rule);font-weight:500;font-size:14px;min-height:40px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--rule);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.err{border-color:var(--red);color:var(--red)}.tag.warn{border-color:var(--warn);color:var(--warn)}.tag.ok{border-color:var(--ok);color:var(--ok)}
+.chart-sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.pt-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline}
+.pt-head h3{font-size:22px;margin:0}
+.spark{position:relative;height:90px;margin:4px 0 10px}.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.enc{border-top:1px solid var(--rule);padding:10px 0;font-size:14px}.enc b{font-weight:600}
+.chat{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px}
+@media(max-width:900px){.chat{grid-template-columns:minmax(0,1fr)}}
+.ask{display:flex;gap:8px;flex-wrap:wrap}.ask input{flex:1 1 260px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 20px}
+.answer{border-left:3px solid var(--blue);padding:4px 0 4px 16px;margin:18px 0;font-size:17px}
+.answer.refused{border-color:var(--warn)}.answer.not_found{border-color:var(--mute)}
+.answer .meta{font-size:13px;color:var(--mute);margin-top:8px}
+.cite{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin:8px 0;font-size:14px}
+.cite mark{background:var(--hl);color:inherit;padding:0 2px}
+.trace td{font-size:13px}
+details{margin-top:18px;border-top:1px solid var(--rule);padding-top:10px}summary{cursor:pointer;font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+footer{padding:22px max(5vw,16px) 40px;border-top:1px solid var(--rule);color:var(--mute);font-size:13px;background:var(--sheet)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.6em}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.trace-line{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>ClinIntel <b>AI</b></h1>
+    <p>Clinical intelligence over synthetic FHIR records &middot; analytics, data quality and a cited records assistant</p>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#dashboard">Dashboard</a><a href="#patients">Patient explorer</a><a href="#assistant">Clinical assistant</a><a href="#quality">Data quality</a><a href="#evaluation">Evaluation</a>
+  </nav>
+</header>
+<main>
+  <p id="loading" class="note">Loading synthetic records&hellip;</p>
+
+  <section id="dashboard" hidden>
+    <h2 id="dash-title">Population overview</h2>
+    <p class="lede">All patients, visits and notes are synthetic, generated as FHIR R4 bundles and loaded through a validated ETL pipeline.</p>
+    <div class="figs" id="dash-figs"></div>
+    <div class="grid2">
+      <div>
+        <div class="card"><h3>Encounters per month</h3><div class="fig" id="monthly"><svg role="img" aria-label="Encounters per month"></svg></div></div>
+        <div class="card"><h3>Encounter types</h3><div class="bars" id="types"></div></div>
+      </div>
+      <div>
+        <div class="card"><h3>Condition prevalence, share of patients</h3><div class="bars" id="prev"></div></div>
+        <div class="card"><h3>Age bands</h3><div class="bars" id="ages"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="patients" hidden>
+    <h2>Patient explorer</h2>
+    <p class="lede">Search by name or ID, filter by condition, and open a chart to see vitals trends, medications and visit notes.</p>
+    <div class="grid2">
+      <div>
+        <div class="controls">
+          <input type="search" id="pq" placeholder="Search name or PT-0001" aria-label="Search patients">
+          <select id="pc" aria-label="Filter by condition"><option value="">All conditions</option></select>
+        </div>
+        <p class="note" id="pcount"></p>
+        <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="stack"><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Conditions</th><th class="num">Visits</th></tr></thead><tbody id="ptable"></tbody></table></div>
+      </div>
+      <div id="pdetail" class="chart-sheet"><p class="note">Select a patient to open their chart.</p></div>
+    </div>
+  </section>
+
+  <section id="assistant" hidden>
+    <h2>Clinical records assistant</h2>
+    <p class="lede">Ask about a patient's documented visits. Answers are taken from the notes and cite them; the assistant refuses medical advice and says so when the records don't cover a question.</p>
+    <div class="chat">
+      <div>
+        <form class="ask" id="askf"><input id="q" autocomplete="off" placeholder="e.g. What symptoms did PT-0012 report at the last visit?" aria-label="Question"><button>Ask</button></form>
+        <div class="chips" id="chips"></div>
+        <div id="ans"></div>
+      </div>
+      <div>
+        <h3>How it answers</h3>
+        <ol class="note" style="padding-left:18px">
+          <li>Guardrail: questions asking for diagnosis, dosing or treatment advice are refused.</li>
+          <li>Scope: a patient ID or name in the question limits the search to that patient's notes.</li>
+          <li>Hybrid retrieval: BM25 and TF-IDF rankings fused with reciprocal rank fusion, after mapping lay terms to note vocabulary.</li>
+          <li>Abstain: if the best note covers too few of the clinical terms asked about, the answer is "not found".</li>
+          <li>Cite: the most relevant sentences are quoted with numbered sources; every number in the answer is checked against the cited note.</li>
+        </ol>
+        <p class="note">Runs fully in your browser, the same algorithm as the Python API (verified to give identical results on the evaluation set).</p>
+        <div id="trace"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quality" hidden>
+    <h2 id="dq-title">Data quality</h2>
+    <p class="lede">Every FHIR resource is validated before load. Errors are quarantined with a reason; warnings load with a flag. The generator plants known defects, and the test suite checks every one is caught.</p>
+    <div class="figs" id="dq-figs"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Rule</th><th>Severity</th><th class="num">Count</th><th>Examples</th></tr></thead><tbody id="dq-rules"></tbody></table></div>
+    <div class="card" style="margin-top:28px"><h3>Rows loaded by table</h3><div class="bars" id="dq-loaded"></div></div>
+  </section>
+
+  <section id="evaluation" hidden>
+    <h2 id="ev-title">Assistant evaluation</h2>
+    <p class="lede">Measured on a held-out test split of an auto-labelled benchmark built from the synthetic records. The abstention threshold was calibrated on a separate dev split.</p>
+    <div class="figs" id="ev-figs"></div>
+    <div class="grid2">
+      <div class="card"><h3>Retrieval quality by method</h3><div class="scroll"><table><thead><tr><th>Question set</th><th>Method</th><th class="num">Recall@1</th><th class="num">Recall@5</th><th class="num">MRR</th></tr></thead><tbody id="ev-ret"></tbody></table></div></div>
+      <div class="card"><h3>Answer accuracy by question type</h3><div class="bars" id="ev-kind"></div></div>
+    </div>
+    <details open><summary>Method and limitations</summary>
+      <p class="note">Answerable questions are generated from the notes (blood pressure, A1c, medication starts, symptoms, plans) with a known gold note and expected fact; out-of-scope questions ask for advice or for things the records never contain. Because the notes are templated, these scores are an upper bound for this synthetic corpus, not a claim about real clinical text. Real notes would need semantic (embedding) retrieval, which the API supports adding behind the same interface, and an LLM mode can be enabled with an API key, scored by the same groundedness check.</p>
+    </details>
+  </section>
+</main>
+<footer>
+  Synthetic data only. No real patients, and nothing here is medical advice. &middot;
+  Source code: <a href="https://github.com/Sudeepthi-Rongali/clinintel-ai">github.com/Sudeepthi-Rongali/clinintel-ai</a> &middot; Built by Sudeepthi R
+</footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

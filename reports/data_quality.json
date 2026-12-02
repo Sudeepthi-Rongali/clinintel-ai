@@ -1,0 +1,138 @@
+{
+  "total_records": 13340,
+  "issues": 46,
+  "errors": 38,
+  "warnings": 8,
+  "pass_rate": 99.72,
+  "rules": [
+    {
+      "rule": "orphan_reference",
+      "severity": "error",
+      "count": 27,
+      "examples": [
+        {
+          "resource": "Encounter/PT-0016-E01",
+          "detail": "References unknown patient PT-9999"
+        },
+        {
+          "resource": "Encounter/PT-0131-E01",
+          "detail": "References unknown patient PT-9999"
+        },
+        {
+          "resource": "Encounter/PT-0185-E01",
+          "detail": "References unknown patient PT-9999"
+        }
+      ]
+    },
+    {
+      "rule": "missing_birth_date",
+      "severity": "warning",
+      "count": 4,
+      "examples": [
+        {
+          "resource": "Patient/PT-0071",
+          "detail": "birthDate is missing; age unknown"
+        },
+        {
+          "resource": "Patient/PT-0081",
+          "detail": "birthDate is missing; age unknown"
+        },
+        {
+          "resource": "Patient/PT-0101",
+          "detail": "birthDate is missing; age unknown"
+        }
+      ]
+    },
+    {
+      "rule": "duplicate_id",
+      "severity": "error",
+      "count": 4,
+      "examples": [
+        {
+          "resource": "Encounter/PT-0006-E01",
+          "detail": "Duplicate encounter id"
+        },
+        {
+          "resource": "Encounter/PT-0096-E01",
+          "detail": "Duplicate encounter id"
+        },
+        {
+          "resource": "Encounter/PT-0099-E01",
+          "detail": "Duplicate encounter id"
+        }
+      ]
+    },
+    {
+      "rule": "future_date",
+      "severity": "warning",
+      "count": 4,
+      "examples": [
+        {
+          "resource": "Encounter/PT-0021-E01",
+          "detail": "Encounter dated 2027-08-15 is in the future"
+        },
+        {
+          "resource": "Encounter/PT-0047-E01",
+          "detail": "Encounter dated 2027-08-15 is in the future"
+        },
+        {
+          "resource": "Encounter/PT-0061-E01",
+          "detail": "Encounter dated 2027-08-15 is in the future"
+        }
+      ]
+    },
+    {
+      "rule": "implausible_value",
+      "severity": "error",
+      "count": 4,
+      "examples": [
+        {
+          "resource": "Observation/PT-0033-E01-O-sbp",
+          "detail": "Systolic blood pressure = 400 mm[Hg] outside [50, 260]"
+        },
+        {
+          "resource": "Observation/PT-0067-E01-O-sbp",
+          "detail": "Systolic blood pressure = 400 mm[Hg] outside [50, 260]"
+        },
+        {
+          "resource": "Observation/PT-0197-E01-O-sbp",
+          "detail": "Systolic blood pressure = 7 mm[Hg] outside [50, 260]"
+        }
+      ]
+    },
+    {
+      "rule": "missing_code",
+      "severity": "error",
+      "count": 3,
+      "examples": [
+        {
+          "resource": "Condition/PT-0014-C-55822004",
+          "detail": "Condition 'Hyperlipidemia' has no SNOMED code"
+        },
+        {
+          "resource": "Condition/PT-0038-C-709044004",
+          "detail": "Condition 'Chronic kidney disease' has no SNOMED code"
+        },
+        {
+          "resource": "Condition/PT-0056-C-55822004",
+          "detail": "Condition 'Hyperlipidemia' has no SNOMED code"
+        }
+      ]
+    }
+  ],
+  "etl": {
+    "bundles": 300,
+    "resources": 13340,
+    "rows_loaded": {
+      "patients": 300,
+      "encounters": 1932,
+      "conditions": 579,
+      "observations": 8128,
+      "medications": 431,
+      "notes": 1932
+    },
+    "quarantined": 38,
+    "seconds": 0.11,
+    "resources_per_second": 120942
+  }
+}
